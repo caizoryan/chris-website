@@ -1,5 +1,17 @@
 import { createElement } from "./element.js";
-import { projects } from "./project-data.js";
+import { PROJECT_CATEGORIES, projects } from "./project-data.js";
+
+const buttonArt = (file) => new URL(`../assets/buttons/${file}`, import.meta.url).href;
+const aboutArt = (file) => new URL(`../assets/about/${file}`, import.meta.url).href;
+
+const closeButton = (id, label) => ({
+  id: `${id}-close`,
+  tag: "button",
+  className: "projects-close",
+  text: "X",
+  attributes: { type: "button", "aria-label": `Close ${label.toLowerCase()}` },
+  action: `close:${id}`,
+});
 
 const dialogDefinition = (id, title, children, options = {}) => ({
   id,
@@ -11,36 +23,92 @@ const dialogDefinition = (id, title, children, options = {}) => ({
   },
   ...options,
   children: [{
-    id: `${id}-panel`, className: `projects-panel ${options.panelClass ?? ""}`,
+    id: `${id}-panel`,
+    className: `projects-panel ${options.panelClass ?? ""}`.trim(),
     layout: { position: "relative" },
     children: [
-      {
-        id: `${id}-header`, className: "projects-header",
-        children: [
-          { id: `${id}-title`, tag: "h2", text: title },
-          {
-            id: `${id}-close`, tag: "button", className: "projects-close", text: "×",
-            attributes: { type: "button", "aria-label": `Close ${title.toLowerCase()}` },
-            action: `close:${id}`,
-          },
-        ],
-      },
+      ...(options.customHeader
+        ? []
+        : [{
+          id: `${id}-header`, className: "projects-header",
+          children: [
+            options.titleArt
+              ? {
+                id: `${id}-title`, tag: "h2", className: "projects-title-art",
+                attributes: { "aria-label": title },
+                children: [{
+                  id: `${id}-title-img`, tag: "img", className: "projects-title-img",
+                  src: buttonArt(options.titleArt), alt: title,
+                }],
+              }
+              : { id: `${id}-title`, tag: "h2", text: title },
+            closeButton(id, title),
+          ],
+        }]),
       ...children,
     ],
   }],
 });
 
+const projectCard = ({ id, src, title, category, href }) => ({
+  id: `project-${id}`,
+  tag: "a",
+  className: "project-card",
+  attributes: {
+    href,
+    target: "_blank",
+    rel: "noopener noreferrer",
+    "data-category": category,
+  },
+  children: [
+    {
+      id: `project-${id}-image`,
+      tag: "img",
+      className: "project-card-image",
+      src,
+      alt: title,
+      attributes: { loading: "lazy" },
+    },
+    {
+      id: `project-${id}-title`,
+      tag: "span",
+      className: "project-card-title",
+      text: title,
+    },
+  ],
+});
+
 export const dialogDefinitions = [
-  dialogDefinition("projects-modal", "Projects", [{
-    id: "project-grid", className: "project-grid",
-    children: projects.map(({ id, src, caption }) => ({
-      id: `project-${id}`, tag: "figure", className: "project-card",
-      children: [
-        { id: `project-${id}-image`, tag: "img", src, alt: caption, attributes: { loading: "lazy" } },
-        { id: `project-${id}-caption`, tag: "figcaption", text: caption },
-      ],
-    })),
-  }]),
+  dialogDefinition("projects-modal", "Projects", [
+    {
+      id: "project-tabs",
+      className: "project-tabs",
+      attributes: { role: "tablist", "aria-label": "Project categories" },
+      children: PROJECT_CATEGORIES.map(({ id, label }, index) => ({
+        id: `project-tab-${id}`,
+        tag: "button",
+        className: `project-tab${index === 0 ? " is-active" : ""}`,
+        text: label,
+        action: `tab:${id}`,
+        attributes: {
+          type: "button",
+          role: "tab",
+          "aria-selected": String(index === 0),
+          "data-category": id,
+        },
+      })),
+    },
+    {
+      id: "project-grid",
+      className: "project-grid",
+      attributes: { role: "tabpanel" },
+      children: projects.map(projectCard),
+    },
+  ], {
+    panelClass: "projects-showcase-panel",
+    titleArt: "projects.png",
+  }),
+
   dialogDefinition("demo-reel-modal", "Demo Reel", [{
     id: "demo-reel-frame", tag: "iframe", className: "demo-reel-frame",
     attributes: {
@@ -52,19 +120,101 @@ export const dialogDefinitions = [
     panelClass: "demo-reel-panel",
     embed: { id: "demo-reel-frame", src: "https://www.youtube.com/embed/s0UI4r9OnFA" },
   }),
-  dialogDefinition("contact-modal", "Contact", [{
-    id: "contact-body", tag: "p", className: "contact-body",
-    text: "Have a cool project, or just want to chat about some sound? I'd love to hear from you.",
-  }], { panelClass: "contact-panel" }),
+
+  dialogDefinition("about-modal", "Chris", [
+    {
+      id: "about-modal-bar",
+      className: "modal-topbar",
+      children: [closeButton("about-modal", "About Chris")],
+    },
+    {
+      id: "about-modal-content",
+      className: "about-content",
+      children: [
+        {
+          id: "about-headshot",
+          tag: "img",
+          className: "about-headshot",
+          src: aboutArt("chris-headshot.png"),
+          alt: "Chris Steinkampf headshot",
+        },
+        {
+          id: "about-bio",
+          className: "about-bio",
+          children: [
+            { id: "about-modal-title", tag: "h2", className: "about-name", text: "Chris" },
+            { id: "about-role", tag: "p", className: "about-role", text: "FOUNDER, AUDIO DIRECTOR" },
+            { id: "about-highlight", tag: "p", className: "about-highlight", text: "Forever curious" },
+          ],
+        },
+      ],
+    },
+  ], {
+    panelClass: "about-panel",
+    customHeader: true,
+  }),
+
+  dialogDefinition("contact-modal", "Contact", [
+    {
+      id: "contact-modal-bar",
+      className: "modal-topbar",
+      children: [closeButton("contact-modal", "Contact")],
+    },
+    {
+      id: "contact-modal-content",
+      className: "contact-content",
+      children: [
+        {
+          id: "contact-modal-title",
+          tag: "h2",
+          className: "contact-title",
+          attributes: { "aria-label": "Contact" },
+          children: [{
+            id: "contact-title-img",
+            tag: "img",
+            className: "contact-title-img",
+            src: buttonArt("contact.png"),
+            alt: "Contact",
+          }],
+        },
+        {
+          id: "contact-email",
+          tag: "a",
+          className: "contact-email",
+          text: "steinkampfc@gmail.com",
+          attributes: { href: "mailto:steinkampfc@gmail.com" },
+        },
+      ],
+    },
+  ], {
+    panelClass: "contact-panel",
+    customHeader: true,
+  }),
 ];
 
-export function createDialogs() {
+export function createDialogs({ onOpen, onClose, onTabChange } = {}) {
   const registry = new Map();
   const actions = {};
   let activeDialog = null;
+  let activeCategory = PROJECT_CATEGORIES[0].id;
   let previousFocus = null;
   let triggers = [];
   let background = [];
+
+  function syncProjectCategory() {
+    for (const { id } of PROJECT_CATEGORIES) {
+      const tab = registry.get(`project-tab-${id}`)?.element;
+      if (!tab) continue;
+      const active = id === activeCategory;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", String(active));
+    }
+    for (const project of projects) {
+      const card = registry.get(`project-${project.id}`)?.element;
+      if (!card) continue;
+      card.hidden = project.category !== activeCategory;
+    }
+  }
 
   function synchronize() {
     for (const definition of dialogDefinitions) {
@@ -87,6 +237,7 @@ export function createDialogs() {
     if (definition.embed) registry.get(definition.embed.id).element.removeAttribute("src");
     activeDialog = null;
     synchronize();
+    onClose?.(definition.id);
     previousFocus?.focus({ preventScroll: true });
   }
 
@@ -98,6 +249,7 @@ export function createDialogs() {
     const definition = dialogDefinitions.find(dialog => dialog.id === id);
     if (definition.embed) registry.get(definition.embed.id).element.src = definition.embed.src;
     synchronize();
+    onOpen?.(id);
     registry.get(`${id}-close`).element.focus({ preventScroll: true });
   }
 
@@ -105,7 +257,17 @@ export function createDialogs() {
     actions[`open:${id}`] = () => open(id);
     actions[`close:${id}`] = close;
   }
+  for (const { id } of PROJECT_CATEGORIES) {
+    actions[`tab:${id}`] = () => {
+      if (activeCategory === id) return;
+      activeCategory = id;
+      syncProjectCategory();
+      onTabChange?.(id);
+    };
+  }
   const instances = dialogDefinitions.map(config => createElement(config, { registry, actions }));
+  syncProjectCategory();
+
   for (const { element } of instances) {
     element.addEventListener("click", event => { if (event.target === element) close(); });
   }

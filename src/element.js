@@ -35,7 +35,11 @@ export function createElement(config, { registry = new Map(), actions = {} } = {
   }
   if (config.action) {
     if (!actions[config.action]) throw new Error(`Unknown action: ${config.action}`);
-    element.addEventListener("click", () => actions[config.action](instance));
+    element.addEventListener("click", (event) => actions[config.action](instance, event));
+  }
+  if (config.hoverAction) {
+    if (!actions[config.hoverAction]) throw new Error(`Unknown action: ${config.hoverAction}`);
+    element.addEventListener("pointerenter", (event) => actions[config.hoverAction](instance, event));
   }
   const instance = { config, element, children: [] };
   if (config.id) registry.set(config.id, instance);
