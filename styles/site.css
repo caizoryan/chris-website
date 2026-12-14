@@ -513,7 +513,8 @@ button { font: inherit; }
 .demo-reel-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; border-radius: 8px; }
 
 @media (max-width: 780px) {
-  .heading-logo { width: min(300px, 46vw); }
+  .heading { justify-content: flex-start; padding-left: clamp(12px, 3vw, 20px); }
+  .heading-logo { width: min(240px, 44vw); }
   .social-links { gap: 7px; }
   .social-link { height: 15px; }
   .social-link-wide { height: 12px; }
