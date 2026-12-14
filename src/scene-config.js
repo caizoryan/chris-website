@@ -363,9 +363,9 @@ export const heading = {
       attributes: { "aria-label": "Social media" },
       layout: { position: "absolute", right: "clamp(12px, 2vw, 28px)", top: "50%", transform: "translateY(-50%)" },
       children: [
-        socialLink("social-instagram", "instagram.png", "Instagram", "https://www.instagram.com/"),
-        socialLink("social-linkedin", "linkedin.png", "LinkedIn", "https://www.linkedin.com/"),
-        socialLink("social-imdb", "imdb.png", "IMDb", "https://www.imdb.com/", "social-link social-link-imdb"),
+        socialLink("social-instagram", "instagram.png", "Instagram", "https://www.instagram.com/chris_steinkampf/"),
+        socialLink("social-linkedin", "linkedin.png", "LinkedIn", "https://www.linkedin.com/in/chris-steinkampf-570698197/"),
+        socialLink("social-imdb", "imdb.png", "IMDb", "https://www.imdb.com/name/nm11447545/", "social-link social-link-imdb"),
         socialLink("social-youtube", "youtube.png", "YouTube", "https://www.youtube.com/@chrissteinkampf3044", "social-link social-link-wide"),
       ],
     },

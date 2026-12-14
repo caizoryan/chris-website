@@ -5,6 +5,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { SCENE, COMPASS, landscape, heading, sceneElements } from "../src/scene-config.js";
 import { dialogDefinitions } from "../src/dialogs.js";
+import { SOUNDS, distanceAttenuation, endFadeFactor } from "../src/audio.js";
 import { createElement, layoutValue, parallaxOffset } from "../src/element.js";
 import { centeredScrollPosition } from "../src/navigation.js";
 
@@ -21,10 +22,22 @@ test("element ids are unique and all active artwork exists", () => {
     assert(!definition.src.includes("/archive/"), "The live scene must not depend on archive/");
     assert.match(fileURLToPath(definition.src).split("/").at(-1), /^[a-z0-9-]+\.(png|jpe?g|svg)$/);
   }
+  for (const src of Object.values(SOUNDS)) {
+    assert(existsSync(new URL(src)), src);
+    assert.match(fileURLToPath(src).split("/").at(-1), /^[a-z0-9-]+\.wav$/);
+  }
 });
 
 test("every file in assets/ is referenced by an active element", () => {
-  const referenced = new Set(definitions.filter(node => node.src).map(node => fileURLToPath(node.src)));
+  const referenced = new Set([
+    ...definitions.filter(node => node.src).map(node => fileURLToPath(node.src)),
+    ...Object.values(SOUNDS).map(src => fileURLToPath(src)),
+  ]);
+  // Fonts and other files loaded by the stylesheet count as referenced too.
+  const stylesheet = new URL("../styles/site.css", import.meta.url);
+  for (const [, path] of readFileSync(stylesheet, "utf8").matchAll(/url\("?(\.\.\/assets\/[^")]+)"?\)/g)) {
+    referenced.add(fileURLToPath(new URL(path, stylesheet)));
+  }
   const assets = new URL("../assets/", import.meta.url);
   for (const file of readdirSync(assets, { recursive: true, withFileTypes: true })) {
     if (!file.isFile() || file.name.startsWith(".")) continue;
@@ -56,10 +69,24 @@ test("mountains cover the entire world, including the portal, at the horizon", (
   assert(tiles.at(-1).layout.left + tiles.at(-1).layout.width >= SCENE.width);
 });
 
-test("portal controls and bird remain children of their moving artwork", () => {
+test("portal controls, astronaut about, sound spots and bird remain children of their moving artwork", () => {
+  assert(!find("about"), "About paragraph in the sky should be removed");
   assert(find("rock-portal").children.some(node => node.id === "portal-projects"));
+  assert(find("rock-portal").children.some(node => node.id === "heron-sound"));
   assert(find("planets").children.some(node => node.id === "bird"));
+  assert(find("planets").children.some(node => node.id === "bird-sound"));
+  assert(find("astronaut").children.some(node => node.id === "astronaut-about"));
+  assert(find("robot").children.some(node => node.id === "robot-sound"));
+  assert(find("basecamp").children.some(node => node.id === "container-sound"));
+  assert(find("waterfall").children.some(node => node.id === "waterfall-sound"));
   assert.equal(find("portal-projects").action, "open:projects-modal");
+  assert.equal(find("astronaut-about").action, "open:about-modal");
+  assert.equal(find("waterfall-contact").action, "open:contact-modal");
+  assert.equal(find("robot-sound").hoverAction, "sound:spot-robot");
+  assert.equal(find("waterfall-sound").hoverAction, "sound:spot-waterfall");
+  assert.equal(find("bird-sound").hoverAction, "sound:spot-bird");
+  assert.equal(find("heron-sound").hoverAction, "sound:spot-bird");
+  assert.equal(find("container-sound").hoverAction, undefined);
   assert.equal(find("signpost-projects").action, "navigate");
   assert.equal(find("signpost-projects").destination, "portal-projects");
   assert.equal(find("signpost-contact").action, "navigate");
@@ -68,7 +95,8 @@ test("portal controls and bird remain children of their moving artwork", () => {
   assert.equal(find("signpost-basecamp").destination, "start");
   assert.equal(find("projector-demo-reel").action, "open:demo-reel-modal");
   assert(find("projector").children.some(node => node.id === "projector-demo-reel"));
-  for (const id of ["portal-projects", "bird", "signpost-projects"]) {
+  assert(find("social-links").children.length === 4);
+  for (const id of ["portal-projects", "bird", "signpost-projects", "astronaut-about", "robot-sound", "container-sound"]) {
     assert.equal(find(id).parallax, undefined, "Children inherit their parent's movement");
   }
 });
@@ -131,6 +159,15 @@ test("generic parallax handles ordinary and endpoint-anchored elements", () => {
   assert.equal(parallaxOffset({ depth: 0 }, 1000, 5000), 0);
   assert.equal(parallaxOffset({ depth: -0.04, anchor: "end" }, 1000, 5000), 160);
   assert.equal(Math.abs(parallaxOffset({ depth: -0.04, anchor: "end" }, 5000, 5000)), 0);
+});
+
+test("spatial audio attenuation and end-of-audio fade stay bounded", () => {
+  assert.equal(distanceAttenuation(0, 500), 1);
+  assert(distanceAttenuation(250, 500) > 0 && distanceAttenuation(250, 500) < 1);
+  assert.equal(distanceAttenuation(600, 500), 0);
+  assert.equal(endFadeFactor(0.2, 3.0), 1);
+  assert(endFadeFactor(2.5, 3.0) > 0 && endFadeFactor(2.5, 3.0) < 1);
+  assert.equal(endFadeFactor(3.0, 3.0), 0);
 });
 
 test("no scene coordinates or obsolete selectors remain in CSS", () => {
