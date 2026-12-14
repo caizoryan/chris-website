@@ -54,14 +54,14 @@ button { font: inherit; }
 .social-links {
   display: flex;
   align-items: center;
-  gap: clamp(8px, 1vw, 14px);
+  gap: clamp(9px, 1.1vw, 15px);
   pointer-events: auto;
 }
 .social-link {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  height: clamp(11px, 1.2vw, 15px);
+  height: clamp(16px, 1.8vw, 22px);
   transition: transform 180ms ease, opacity 180ms ease;
 }
 .social-link:hover,
@@ -83,10 +83,10 @@ button { font: inherit; }
   user-select: none;
 }
 .social-link-wide {
-  height: clamp(9px, 1vw, 12px);
+  height: clamp(13px, 1.5vw, 18px);
 }
 .social-link-imdb {
-  height: clamp(16px, 1.8vw, 22px);
+  height: clamp(24px, 2.7vw, 33px);
 }
 
 /* Interactive sound hotspots on scene artwork */
@@ -514,10 +514,10 @@ button { font: inherit; }
 
 @media (max-width: 780px) {
   .heading-logo { width: min(300px, 46vw); }
-  .social-links { gap: 6px; }
-  .social-link { height: 10px; }
-  .social-link-wide { height: 8px; }
-  .social-link-imdb { height: 14px; }
+  .social-links { gap: 7px; }
+  .social-link { height: 15px; }
+  .social-link-wide { height: 12px; }
+  .social-link-imdb { height: 21px; }
   .project-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
