@@ -1,6 +1,6 @@
-# Steinkampf Audio — c4
+# Steinkampf Audio
 
-A static, horizontally scrolling parallax landscape. No build step or runtime dependencies.
+teheee
 
 ## Run and check
 
@@ -11,7 +11,7 @@ npm start        # http://127.0.0.1:4174 (requires Python 3)
 npm test         # Node.js 20.12+; no npm install required
 ```
 
-Use the wheel, horizontal touch/trackpad scrolling, arrow keys, or drag the compass.
+
 
 ## Layout
 
@@ -67,28 +67,3 @@ A depth of `0` moves with the ground; positive depth slows apparent movement.
 Negative depth moves faster. `anchor: "end"` aligns shared-canvas artwork at the
 right endpoint (the astronaut and canyon).
 
-### Horizon and repetitions
-
-`SCENE.horizon` and the mountains' source-image anchor position the **visible
-ridge**, not the transparent PNG canvas, at the sky/land boundary. The mountain
-strip repeats across the entire scene, including behind the heron/portal.
-
-The active background SVG is a cropped, seam-free half of the original two-copy
-SVG. Alternating copies are mirrored to join matching horizon edges. The
-unmodified source is retained in `archive/artwork/background-original.svg`.
-
-## Notes
-
-- Files use lowercase kebab-case. Similar project roles have numeric suffixes.
-- Original artwork, reference material, unused fonts and old utilities are
-  preserved under `archive/`; see its README.
-- The heading uses the existing Adobe Fonts stylesheet, with a system-font fallback.
-  The reel loads YouTube only when opened and unloads when closed.
-- The basecamp opening view follows `archive/reference/basecamp-mockup.jpg`.
-- On the signpost, Basecamp returns to the start, Projects animates to the
-  portal's Projects button and Contact animates to the end of the landscape.
-  The Demo Reel label on the projector opens its dialog directly.
-- `rocks-total.webp` is the visible ground band from the supplied Rocks Total
-  illustration. It spans the scene from the horizon to the bottom of the frame.
-  The basecamp art is isolated from its original rock panel so it can sit on
-  the continuous ground texture.
