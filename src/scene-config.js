@@ -110,7 +110,6 @@ const mountainWidth = 294;
 // the sky/land boundary so the mountains don't float below the horizon.
 const mountainTop = SCENE.horizon - mountainWidth * 1335 / 6713;
 const basecampWidth = 3980 / 2250 * SCENE.height * 1.5;
-const fillerWidth = 6993 / 4688 * SCENE.height;
 
 export const sceneElements = [
   // The active SVG is one seam-free half of the original two-copy artwork.
@@ -137,67 +136,63 @@ export const sceneElements = [
     parallax: { depth: 0.78 },
   }),
 
+  // Track with the portal so the planets stay between it and the signpost.
+  image("planets", "planets.png", { left: 181, top: -8, width: 68, zIndex: 1 }, {
+    alt: "Two luminous planets in the sky",
+    parallax: { depth: 0.1 },
+  }),
+
+  // Keep the bird's original coordinates and depth independently of the planets.
   {
-    id: "planets", className: "scene-element",
+    id: "flying-bird", className: "scene-element",
     layout: { position: "absolute", left: 310, top: -8, width: 68, aspectRatio: "1487 / 1098", zIndex: 1 },
     parallax: { depth: 0.28 },
     children: [
-      image("planet-artwork", "planets.png", { left: 0, top: 0, width: "100%", zIndex: 0 }, {
-        alt: "Two luminous planets in the sky",
-      }),
       soundPulse("bird-pulse", {
-        left: "31%", top: "56%", width: 14, height: 14, transform: "translate(-50%, -50%)", zIndex: 1,
+        left: "32%", top: "59%", width: 18, height: 18, transform: "translate(-50%, -50%)", zIndex: 1,
       }),
-      image("bird", "bird.png", { left: "6%", top: "25%", width: "50%", zIndex: 2 }, {
-        alt: "A bird flying across the planets",
-      }),
+      image("bird", "bird.png", {
+        left: 3.7, top: 8.6, width: 35, zIndex: 2,
+      }, { alt: "A bird in flight" }),
       soundSpot("bird-sound", "Play bird sound", "spot-bird", {
-        left: "16%", top: "38%", width: "30%", height: "36%", zIndex: 3,
+        left: "12%", top: "27%", width: "40%", height: "64%", zIndex: 3,
       }, { hover: true }),
     ],
   },
 
-  // Filler ground between the checkpoints. Each strip is the ground band of a
-  // full-height panel (source canvas 6993×4688), so its horizon meets SCENE.horizon.
-  ...[[1, 170], [2, 345]].map(([index, left]) =>
-    image(`rocks-filler-${index}`, `rocks-filler-${index}.png`, {
-      left, top: 60, width: fillerWidth, zIndex: 2,
-    }, {
-      parallax: { depth: 0.1 },
-      style: { maskImage: "linear-gradient(to right, transparent, #000 8%, #000 92%, transparent)" },
-    }),
-  ),
-  image("portal-ground", "portal-ground.png", { left: 195, top: 5, width: 178, zIndex: 2 }, {
+  // Above the landscape background, below the rock and texture overlays.
+  image("bird-shadow", "bird-shadow.png", { left: 371.6, top: 62.1, width: 20, zIndex: 1 }, {
     parallax: { depth: 0.1 },
   }),
 
+  // One continuous foreground, cropped to its ground band and aligned with the canyon.
+  image("rocks-total", "rocks-total.webp", {
+    left: 0, top: SCENE.horizon, width: SCENE.width, height: SCENE.height - SCENE.horizon, zIndex: 2,
+  }, { parallax: { depth: 0 } }),
+
   {
     id: "rock-portal", className: "scene-element",
-    layout: { position: "absolute", left: 225, bottom: -4, width: 95, aspectRatio: "1971 / 1877", zIndex: 4 },
+    layout: { position: "absolute", left: 213, bottom: -4, width: 104, aspectRatio: "2169 / 1884", zIndex: 4 },
     parallax: { depth: 0.1 },
     children: [
       soundPulse("heron-pulse", {
-        left: "50%", top: "19%", width: 14, height: 14, transform: "translate(-50%, -50%)", zIndex: 0,
+        left: "54%", top: "19%", width: 14, height: 14, transform: "translate(-50%, -50%)", zIndex: 0,
       }),
       image("portal-artwork", "rock-portal.png", { left: 0, top: 0, width: "100%", zIndex: 1 }, {
         alt: "A heron perched on a sandstone arch, casting long shadows",
       }),
       soundSpot("heron-sound", "Play heron bird sound", "spot-bird", {
-        left: "41%", top: "6%", width: "18%", height: "26%", zIndex: 2,
+        left: "45%", top: "6%", width: "18%", height: "26%", zIndex: 2,
       }, { hover: true }),
       glowButton("portal-projects", "projects.png", "Projects", "projects-modal", {
-        left: "55%", top: "53%", width: 23, transform: "translateX(-50%)", zIndex: 3,
+        left: "62%", top: "53%", width: 23, transform: "translateX(-50%)", zIndex: 3,
       }),
     ],
   },
 
-  image("bird-shadow", "bird-shadow.png", { left: 375, top: 66, width: 13, zIndex: 3 }, {
-    parallax: { depth: 0.1 },
-  }),
-
   {
     id: "robot", className: "scene-element",
-    layout: { position: "absolute", left: 16, top: 53, width: 24, aspectRatio: "1 / 1", zIndex: 4 },
+    layout: { position: "absolute", left: 24, top: 53, width: 24, aspectRatio: "1 / 1", zIndex: 4 },
     parallax: { depth: 0.1 },
     children: [
       soundPulse("robot-pulse", {
@@ -215,44 +210,38 @@ export const sceneElements = [
   // The basecamp shipping container scaled ~1.5x larger than its original canvas.
   {
     id: "basecamp", className: "scene-element",
-    layout: { position: "absolute", left: -24, top: -32, width: basecampWidth, aspectRatio: "3980 / 2250", zIndex: 3 },
+    layout: { position: "absolute", left: -16, top: -32, width: basecampWidth, aspectRatio: "3980 / 2250", zIndex: 3 },
     parallax: { depth: 0.1 },
     children: [
-      image("basecamp-artwork", "basecamp.png", { left: 0, top: 0, width: "100%" }, {
+      image("basecamp-artwork", "basecamp.webp", { left: 0, top: 0, width: "100%" }, {
         alt: "An open shipping container with a shade awning and a storage trunk",
-        // The panel's scattered rocks begin above the ground line (~64% down) and
-        // would sit on the far mountain band. Hide everything above the ground
-        // except the container and awning column (x 28–61% of the canvas).
-        style: {
-          maskImage: "linear-gradient(to right, transparent 28%, #000 28%, #000 61%, transparent 61%), linear-gradient(to bottom, transparent 63.6%, #000 64.6%)",
-        },
       }),
       soundSpot("container-sound", "Play shipping container sound", "spot-container", {
         left: "28%", top: "49%", width: "32%", height: "28%", zIndex: 1,
       }),
     ],
   },
-  image("pots", "pots.png", { left: 99, top: 71, width: 31.5, zIndex: 4 }, {
+  image("pots", "pots.png", { left: 107, top: 71, width: 31.5, zIndex: 4 }, {
     alt: "Two small jars beside a pot on a tripod stand", parallax: { depth: 0.1 },
   }),
 
   {
     id: "projector", className: "scene-element",
-    layout: { position: "absolute", left: 3.5, top: 68.6, width: 33.6, aspectRatio: "657 / 466", zIndex: 5 },
+    layout: { position: "absolute", left: 11.5, top: 68.6, width: 33.6, aspectRatio: "657 / 466", zIndex: 5 },
     parallax: { depth: 0.1 },
     children: [
       image("projector-artwork", "projector.png", { left: 0, top: 0, width: "100%" }, {
         alt: "A projector cabled to a small control box",
       }),
       glowButton("projector-demo-reel", "demo-reel.png", "Demo Reel", "demo-reel-modal", {
-        left: "25%", top: "36%", width: 16, transform: "translate(-50%, -50%)",
+        left: "25%", top: "36%", width: 19, transform: "translate(-50%, -50%)",
       }),
     ],
   },
 
   {
     id: "signpost", className: "scene-element",
-    layout: { position: "absolute", left: 118, top: 28.4, width: 64, aspectRatio: "1620 / 2160", zIndex: 5 },
+    layout: { position: "absolute", left: 126, top: 28.4, width: 64, aspectRatio: "1620 / 2160", zIndex: 5 },
     parallax: { depth: 0.05 },
     children: [
       image("signpost-artwork", "signpost.png", { left: 0, top: 0, width: "100%", height: "100%" }, {
@@ -352,16 +341,20 @@ export const heading = {
   layout: { position: "fixed", top: "1vh", left: 0, width: "100%", zIndex: 10 },
   children: [
     {
+      id: "sound-toggle", tag: "button", className: "sound-toggle", text: "Sound on",
+      action: "sound:toggle",
+      attributes: { type: "button", "aria-label": "Mute site sounds", "aria-pressed": "false" },
+    },
+    {
       id: "heading-title", tag: "h1", className: "heading-title",
-      children: [{
-        id: "heading-logo", tag: "img", className: "heading-logo",
-        src: artwork("logo.png"), alt: "Steinkampf Audio",
-      }],
+      children: [
+        { id: "heading-smiley", tag: "img", className: "heading-smiley", src: artwork("smiley.png"), alt: "" },
+        { id: "heading-logo", tag: "img", className: "heading-logo", src: artwork("logo.png"), alt: "Steinkampf Audio" },
+      ],
     },
     {
       id: "social-links", tag: "nav", className: "social-links",
       attributes: { "aria-label": "Social media" },
-      layout: { position: "absolute", right: "clamp(12px, 2vw, 28px)", top: "50%", transform: "translateY(-50%)" },
       children: [
         socialLink("social-instagram", "instagram.png", "Instagram", "https://www.instagram.com/chris_steinkampf/"),
         socialLink("social-linkedin", "linkedin.png", "LinkedIn", "https://www.linkedin.com/in/chris-steinkampf-570698197/"),

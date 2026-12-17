@@ -88,5 +88,7 @@ unmodified source is retained in `archive/artwork/background-original.svg`.
 - On the signpost, Basecamp returns to the start, Projects animates to the
   portal's Projects button and Contact animates to the end of the landscape.
   The Demo Reel label on the projector opens its dialog directly.
-- `rocks-filler-*.png` fill the empty ground between the checkpoints. They are
-  the ground band (60%–100%) of full-height panels, so they start at `top: 60`.
+- `rocks-total.webp` is the visible ground band from the supplied Rocks Total
+  illustration. It spans the scene from the horizon to the bottom of the frame.
+  The basecamp art is isolated from its original rock panel so it can sit on
+  the continuous ground texture.

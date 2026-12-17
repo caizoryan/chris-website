@@ -5,7 +5,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { SCENE, COMPASS, landscape, heading, sceneElements } from "../src/scene-config.js";
 import { dialogDefinitions } from "../src/dialogs.js";
-import { SOUNDS, distanceAttenuation, endFadeFactor } from "../src/audio.js";
+import { SOUNDS, createAudio, distanceAttenuation, endFadeFactor } from "../src/audio.js";
 import { createElement, layoutValue, parallaxOffset } from "../src/element.js";
 import { centeredScrollPosition } from "../src/navigation.js";
 
@@ -20,7 +20,7 @@ test("element ids are unique and all active artwork exists", () => {
     if (!definition.src) continue;
     assert(existsSync(new URL(definition.src)), definition.src);
     assert(!definition.src.includes("/archive/"), "The live scene must not depend on archive/");
-    assert.match(fileURLToPath(definition.src).split("/").at(-1), /^[a-z0-9-]+\.(png|jpe?g|svg)$/);
+    assert.match(fileURLToPath(definition.src).split("/").at(-1), /^[a-z0-9-]+\.(png|jpe?g|svg|webp)$/);
   }
   for (const src of Object.values(SOUNDS)) {
     assert(existsSync(new URL(src)), src);
@@ -73,8 +73,8 @@ test("portal controls, astronaut about, sound spots and bird remain children of 
   assert(!find("about"), "About paragraph in the sky should be removed");
   assert(find("rock-portal").children.some(node => node.id === "portal-projects"));
   assert(find("rock-portal").children.some(node => node.id === "heron-sound"));
-  assert(find("planets").children.some(node => node.id === "bird"));
-  assert(find("planets").children.some(node => node.id === "bird-sound"));
+  assert(find("flying-bird").children.some(node => node.id === "bird"));
+  assert(find("flying-bird").children.some(node => node.id === "bird-sound"));
   assert(find("astronaut").children.some(node => node.id === "astronaut-about"));
   assert(find("robot").children.some(node => node.id === "robot-sound"));
   assert(find("basecamp").children.some(node => node.id === "container-sound"));
@@ -175,5 +175,65 @@ test("no scene coordinates or obsolete selectors remain in CSS", () => {
   assert(!/(?:^|[;{])\s*(?:left|right|top|bottom|inset|z-index|position)\s*:/.test(css));
   for (const oldSelector of [".rocksTop", ".rocksBottom", ".mountain-layer", ".grey-box", ".menu__label"]) {
     assert(!css.includes(oldSelector), oldSelector);
+  }
+});
+
+
+test("planets travel separately from the flying bird and ground rocks draw over its shadow", () => {
+  const planets = find("planets");
+  const bird = find("flying-bird");
+  assert(planets.layout.left > find("signpost").layout.left);
+  assert(planets.layout.left < find("rock-portal").layout.left);
+  assert.equal(planets.parallax.depth, find("rock-portal").parallax.depth);
+  assert.equal(bird.layout.left, 310);
+  assert.equal(bird.parallax.depth, 0.28);
+  const shadow = find("bird-shadow");
+  const ground = find("rocks-total");
+  assert(shadow.layout.zIndex < ground.layout.zIndex);
+  assert.equal(ground.layout.width, SCENE.width);
+  assert.equal(ground.layout.top, SCENE.horizon);
+  assert.equal(ground.parallax.depth, find("waterfall").parallax.depth);
+});
+
+test("the Smiley header mark is also the favicon", () => {
+  const page = new URL("../index.html", import.meta.url);
+  const [, iconPath] = readFileSync(page, "utf8").match(/<link rel="icon"[^>]*href="([^"]+)"/);
+  assert.equal(new URL(iconPath, page).href, find("heading-smiley").src);
+});
+
+test("sound toggle stops current samples and blocks new ones until switched on", () => {
+  const previousAudio = globalThis.Audio;
+  const previousStorage = Object.getOwnPropertyDescriptor(globalThis, "localStorage");
+  const storage = new Map();
+  Object.defineProperty(globalThis, "localStorage", {
+    configurable: true,
+    value: { getItem: key => storage.get(key), setItem: (key, value) => storage.set(key, value) },
+  });
+  const events = [];
+  globalThis.Audio = class {
+    play() { events.push("play"); return Promise.resolve(); }
+    pause() { events.push("pause"); }
+  };
+  try {
+    const sound = createAudio();
+    const attributes = new Map();
+    const button = { setAttribute: (key, value) => attributes.set(key, value) };
+    const toggle = () => sound.actions[find("sound-toggle").action]({ element: button });
+    sound.play("ui-001");
+    toggle();
+    assert.equal(button.textContent, "Sound off");
+    assert.equal(attributes.get("aria-pressed"), "true");
+    assert.equal(createAudio().muted, true, "The preference survives reloading");
+    sound.play("ui-002");
+    assert.deepEqual(events, ["play", "pause"]);
+    toggle();
+    sound.play("ui-002");
+    assert.deepEqual(events, ["play", "pause", "play"]);
+    assert.equal(button.textContent, "Sound on");
+  } finally {
+    if (previousAudio === undefined) delete globalThis.Audio;
+    else globalThis.Audio = previousAudio;
+    if (previousStorage) Object.defineProperty(globalThis, "localStorage", previousStorage);
+    else delete globalThis.localStorage;
   }
 });

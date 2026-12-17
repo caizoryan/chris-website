@@ -58,6 +58,15 @@ export function createAudio() {
   const pointer = { x: 0, y: 0, known: false };
   let active = null;
   let rafId = null;
+  let muted = false;
+  try { muted = globalThis.localStorage?.getItem("steinkampf-sound-muted") === "true"; } catch {
+    // Sound still works when storage is unavailable.
+  }
+
+  function updateToggle(button) {
+    button.textContent = muted ? "Sound off" : "Sound on";
+    button.setAttribute("aria-pressed", String(muted));
+  }
 
   if (typeof window !== "undefined") {
     window.addEventListener("pointermove", (event) => {
@@ -126,7 +135,7 @@ export function createAudio() {
 
   function play(name, volume = 0.7, { element = null, event = null } = {}) {
     const src = SOUNDS[name];
-    if (!src || typeof Audio === "undefined") return;
+    if (muted || !src || typeof Audio === "undefined") return;
     let audio = pool.get(name);
     if (!audio) {
       audio = new Audio(src);
@@ -160,7 +169,19 @@ export function createAudio() {
     });
   }
 
-  const actions = {};
+  const actions = {
+    "sound:toggle": ({ element }) => {
+      muted = !muted;
+      if (muted) {
+        stopTether();
+        for (const clip of pool.values()) clip.pause();
+      }
+      try { globalThis.localStorage?.setItem("steinkampf-sound-muted", String(muted)); } catch {
+        // The setting still applies for this visit.
+      }
+      updateToggle(element);
+    },
+  };
   for (const name of Object.keys(SOUNDS)) {
     actions[`sound:${name}`] = (instance, event) => {
       const useSpatial = Boolean(instance?.config?.hoverAction);
@@ -171,5 +192,5 @@ export function createAudio() {
     };
   }
 
-  return { play, actions, element: tether?.svg ?? null };
+  return { play, actions, updateToggle, get muted() { return muted; }, element: tether?.svg ?? null };
 }

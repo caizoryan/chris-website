@@ -8,7 +8,7 @@ export function createScene(actions) {
   );
   const registry = new Map();
   const viewport = createElement(landscape, { registry, actions });
-  const title = createElement(heading, { registry });
+  const title = createElement(heading, { registry, actions });
   const movingElements = [...registry.values()].filter(({ config }) => config.parallax);
 
   function updateParallax() {

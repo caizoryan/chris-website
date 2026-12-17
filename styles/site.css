@@ -34,24 +34,49 @@ button { font: inherit; }
 .scene-element[style*="translate3d"] { will-change: transform; }
 .scene-image { height: auto; }
 
-/* Header: centered logo + right-edge social media icons */
+/* Header: sound control, centered logo and right-edge social icons */
 .heading {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
   align-items: center;
-  justify-content: center;
+  gap: 8px;
+  padding-inline: clamp(12px, 2vw, 28px);
   pointer-events: none;
 }
+.sound-toggle {
+  justify-self: start;
+  min-height: 32px;
+  padding: 3px 8px;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: #fbf1ea;
+  color: #1f428e;
+  font-size: 12px;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.sound-toggle[aria-pressed="true"] { background: #1f428e; color: #fff; border-color: #1f428e; }
+.sound-toggle:focus-visible { outline: 2px solid #1f428e; outline-offset: 3px; }
+
 .heading-title {
+  display: flex;
+  align-items: center;
+  gap: 1%;
+  width: min(478px, 52vw);
   margin: 0;
   line-height: 0;
 }
+.heading-smiley,
 .heading-logo {
-  display: inline-block;
-  width: min(420px, 52vw);
+  display: block;
   height: auto;
   user-select: none;
 }
+.heading-smiley { width: 12%; }
+.heading-logo { width: 87%; }
 .social-links {
+  justify-self: end;
   display: flex;
   align-items: center;
   gap: clamp(9px, 1.1vw, 15px);
@@ -513,9 +538,9 @@ button { font: inherit; }
 .demo-reel-frame { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; border-radius: 8px; }
 
 @media (max-width: 780px) {
-  .heading { justify-content: flex-start; padding-left: clamp(12px, 3vw, 20px); }
-  .heading-logo { width: min(240px, 44vw); }
-  .social-links { gap: 7px; }
+  .heading { display: flex; }
+  .heading-title { flex: 0 1 min(240px, 44vw); min-width: 0; }
+  .social-links { gap: 7px; margin-inline-start: auto; }
   .social-link { height: 15px; }
   .social-link-wide { height: 12px; }
   .social-link-imdb { height: 21px; }

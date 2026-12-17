@@ -192,7 +192,7 @@ export const dialogDefinitions = [
   }),
 ];
 
-export function createDialogs({ onOpen, onClose, onTabChange } = {}) {
+export function createDialogs({ onOpen, onClose, onTabChange, isMuted } = {}) {
   const registry = new Map();
   const actions = {};
   let activeDialog = null;
@@ -247,7 +247,11 @@ export function createDialogs({ onOpen, onClose, onTabChange } = {}) {
     previousFocus = document.activeElement;
     activeDialog = id;
     const definition = dialogDefinitions.find(dialog => dialog.id === id);
-    if (definition.embed) registry.get(definition.embed.id).element.src = definition.embed.src;
+    if (definition.embed) {
+      const url = new URL(definition.embed.src);
+      if (isMuted?.()) url.searchParams.set("mute", "1");
+      registry.get(definition.embed.id).element.src = url.href;
+    }
     synchronize();
     onOpen?.(id);
     registry.get(`${id}-close`).element.focus({ preventScroll: true });
